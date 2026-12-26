@@ -8,17 +8,30 @@ This repository manages a **Talos Linux Kubernetes cluster** running on Proxmox 
 
 ## Cluster Topology
 
-| Role          | Hostname     | IP                                    |
-|---------------|-------------|---------------------------------------|
-| Control Plane | control-01  | 192.168.10.21                         |
-| Control Plane | control-02  | 192.168.10.22                         |
-| Control Plane | control-03  | 192.168.10.23                         |
-| Worker        | worker-01   | 192.168.10.31   |
-| Worker        | worker-02   | 192.168.10.32   |
-| Worker        | worker-03   | 192.168.10.33   |
-| Worker        | worker-04   | 192.168.10.34   |
-| Worker        | worker-05   | 192.168.10.35   |
-| Worker        | worker-06   | 192.168.10.36   |
+| Role          | Hostname    | IP            | Proxmox host (VM id) | Status |
+|---------------|-------------|---------------|----------------------|--------|
+| Control Plane | control-01  | 192.168.10.21 | pve1 | Active (still also holds legacy .20, see TODO) |
+| Control Plane | control-02  | 192.168.10.22 | pve2 | Active |
+| Control Plane | control-03  | 192.168.10.23 | pve3 | Cordoned on purpose: etcd member only, no workloads |
+| Worker        | worker-01   | 192.168.10.31 | pve1 | Active |
+| Worker        | worker-02   | 192.168.10.32 | pve2 | Active |
+| Worker        | worker-03   | 192.168.10.33 | pve3 (VM 203) | **Parked**: VM stopped, node NotReady + cordoned |
+| Worker        | worker-04   | 192.168.10.34 | pve2 | Active |
+| Worker        | worker-05   | 192.168.10.35 | pve1 | Active |
+| Worker        | worker-06   | 192.168.10.36 | pve1 | Active |
+
+All VMs are 2 vCPU / 4 GiB. **Known issue:** every worker carries
+`topology.kubernetes.io/zone=192.168.10.11` (pve1's IP, from the nocloud
+metadata) whatever host it runs on, and the control planes carry no zone
+label. Until each node patch sets its real host (`machine.nodeLabels`),
+topology spread constraints can't spread replicas across physical hosts.
+
+**Why worker-03 is parked and control-03 is cordoned:** pve3 is an Atom E3930
+with 8 GB RAM. With control-03 running it is already at about 6.9 of 7.6 GiB
+used and swapping. Starting worker-03 (another 4 GiB) would overcommit the
+host. Keep worker-03's patch file so it can be rebuilt, but expect it to stay
+down until pve3 has more memory or worker-03 moves to another host. Most
+tooling should skip it (see `.claude/skills/talos-worker-upgrade.md`).
 
 **Network:** 192.168.10.0/24, Gateway: 192.168.10.1, DNS: 192.168.10.1 / 9.9.9.9
 **Pod CIDR:** 10.244.0.0/16 | **Service CIDR:** 10.96.0.0/12

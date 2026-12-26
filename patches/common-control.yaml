@@ -22,6 +22,15 @@ machine:
   time:
     servers:
       - time.cloudflare.com
+  features:
+    # Lets the etcd-backup CronJob (homelab-k8s k8s/apps/etcd-backup) get a
+    # talosconfig limited to os:etcd:backup through a Talos ServiceAccount.
+    kubernetesTalosAPIAccess:
+      enabled: true
+      allowedRoles:
+        - os:etcd:backup
+      allowedKubernetesNamespaces:
+        - etcd-backup
 cluster:
   controlPlane:
     # Must be identical on every node. Talos derives the kube-apiserver
@@ -31,3 +40,17 @@ cluster:
   apiServer:
     certSANs:
       - talos.bruner.lab
+---
+# Pods reach apid (TCP 50000) on their own node's IP, from the pod CIDR. The
+# LAN rules in firewall.yaml don't cover 10.244.0.0/16. Control planes only:
+# that's where the etcd-backup pod runs, and apid still requires a client
+# certificate.
+apiVersion: v1alpha1
+kind: NetworkRuleConfig
+name: allow-talos-api-pods
+portSelector:
+  ports:
+    - 50000
+  protocol: tcp
+ingress:
+  - subnet: 10.244.0.0/16

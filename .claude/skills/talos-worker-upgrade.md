@@ -6,14 +6,14 @@ Upgrade Talos OS sequentially across all cluster nodes using `./scripts/upgrade-
 
 When the user invokes this skill, ask for any missing arguments:
 
-- **Talos version** to upgrade to (e.g. `v1.9.4`) — this is the only required input
+- **Talos version** to upgrade to (e.g. `v1.15.0`) — this is the only required input
 
 Node IPs are auto-discovered from the live cluster (no manual IP list needed).
 
 ### Step 1: Gather Inputs
 
 If the user did not provide a version, ask:
-> What Talos version should nodes be upgraded to? (e.g. `v1.9.4`)
+> What Talos version should nodes be upgraded to? (e.g. `v1.15.0`)
 
 ### Step 2: Auto-Discover Nodes
 
@@ -111,7 +111,7 @@ worker-03       | worker  | 192.168.10.33   | SKIPPED
 ## Notes
 
 - **Upgrade order: control plane first, then workers** (per `docs/upgrading.md`)
-- Control plane upgrades automatically use `--preserve` via the script's internal logic
+- The installer is the Image Factory nocloud image with qemu-guest-agent (`TALOS_INSTALLER_IMAGE` in consts.sh); a VM without `agent: enabled=1` plus one cold restart stays in the `booting` stage and `--wait` hangs
 - The `-y` flag was added to `upgrade-talos.sh` to support non-interactive mode
 - Worker IPs: `192.168.10.31`–`192.168.10.39` | Control plane IPs: `192.168.10.20`, `.22`, `.23`
 - The script lives at `./scripts/upgrade-talos.sh` relative to the repo root

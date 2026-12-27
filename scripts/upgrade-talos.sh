@@ -6,14 +6,16 @@ SCRIPTPATH=$(dirname "$SCRIPT")
 
 . "${SCRIPTPATH}"/lib/consts.sh
 
-IMAGE="ghcr.io/siderolabs/installer"
+# Image Factory installer (includes qemu-guest-agent). The plain ghcr.io installer
+# is not published for Talos 1.14+ and would drop the extension.
+IMAGE="${TALOS_INSTALLER_IMAGE}"
 
 usage() {
-  echo "Usage: $0 -t <control|worker> -n <node-ip> -v <version> [-y] [-w]" 1>&2
+  echo "Usage: $0 -t <control|worker> -n <node-ip> [-v <version>] [-y] [-w]" 1>&2
   echo "" 1>&2
   echo "  -t  Node type: control or worker" 1>&2
   echo "  -n  Node IP address (e.g. 192.168.10.31)" 1>&2
-  echo "  -v  Talos version (e.g. v1.9.4)" 1>&2
+  echo "  -v  Talos version (default: ${DEFAULT_TALOS_VERSION})" 1>&2
   echo "  -y  Skip confirmation prompt (non-interactive mode)" 1>&2
   echo "  -w  No-wait mode: omit --wait/--debug (for slow nodes that drop the watch with too_many_pings); poll node status manually afterward" 1>&2
   echo "" 1>&2
@@ -50,7 +52,9 @@ while getopts ":t:n:v:yw" o; do
 done
 shift $((OPTIND - 1))
 
-if [ -z "${t:-}" ] || [ -z "${n:-}" ] || [ -z "${v:-}" ]; then
+v="${v:-$DEFAULT_TALOS_VERSION}"
+
+if [ -z "${t:-}" ] || [ -z "${n:-}" ]; then
   usage
 fi
 
@@ -87,12 +91,10 @@ CMD=(talosctl upgrade --nodes "${NODE_IP}" --image "${IMAGE}:${IMAGE_VERSION}")
 if [[ "$NO_WAIT" != "1" ]]; then
   CMD+=(--wait --debug)
 fi
-if [[ "$NODE_TYPE" == "control" ]]; then
-  # NOTE: --preserve is required for control plane upgrades
-  CMD+=(--preserve)
-fi
+# NOTE: no --preserve: it is deprecated in talosctl 1.15 (removed in 1.18) and data
+# is always preserved. -t is kept so the order stays explicit: controls first, then workers.
 
-echo "Will run the following command:"
+echo "Upgrading ${NODE_TYPE} node ${NODE_IP} to ${IMAGE_VERSION}. Will run the following command:"
 echo "${CMD[*]}"
 
 if [[ "$AUTO_APPROVE" == "1" ]]; then

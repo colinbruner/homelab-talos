@@ -69,12 +69,14 @@ All scripts live in `./scripts/` and source `./scripts/lib/consts.sh` for shared
 ### upgrade-talos.sh Usage
 
 ```bash
-./scripts/upgrade-talos.sh -t <control|worker> -n <node-ip> -v <version>
-# Example:
-./scripts/upgrade-talos.sh -t worker -n 192.168.10.31 -v v1.9.4
+./scripts/upgrade-talos.sh -t <control|worker> -n <node-ip> [-v <version>]
+# Example (-v defaults to DEFAULT_TALOS_VERSION in scripts/lib/consts.sh):
+./scripts/upgrade-talos.sh -t worker -n 192.168.10.31 -v v1.15.0
 ```
 
-The script prints the `talosctl upgrade` command and prompts `Continue? [y/N]` before executing. Worker upgrades use `--wait --debug`. Control plane upgrades add `--preserve`.
+The script prints the `talosctl upgrade` command and prompts `Continue? [y/N]` before executing. It uses `--wait --debug` unless `-w` is given. The installer is the Image Factory `nocloud-installer` for `TALOS_SCHEMATIC_ID`, which adds qemu-guest-agent. Each Proxmox VM needs `agent: enabled=1` and one cold restart (see docs/upgrading.md); otherwise the node never leaves the `booting` stage and `--wait` hangs.
+
+`generate-config.sh` pins `talosctl gen config --talos-version` to `TALOS_CONFIG_CONTRACT` (v1.13). Newer talosctl otherwise emits multi-document configs that conflict with our v1alpha1 patches.
 
 ---
 

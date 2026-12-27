@@ -34,6 +34,8 @@ function generate_controller() {
     --with-docs=false \
     --with-examples=false \
     --kubernetes-version="$KUBERNETES_VERSION" \
+    --talos-version="$TALOS_CONFIG_CONTRACT" \
+    --install-image="${TALOS_INSTALLER_IMAGE}:${DEFAULT_TALOS_VERSION}" \
     --output-types controlplane \
     --config-patch-control-plane @"${COMMON_PATCH}" \
     --config-patch-control-plane @"${FIREWALL_TEMPLATE}" \
@@ -68,6 +70,8 @@ function generate_worker() {
     --with-docs=false \
     --with-examples=false \
     --kubernetes-version="$KUBERNETES_VERSION" \
+    --talos-version="$TALOS_CONFIG_CONTRACT" \
+    --install-image="${TALOS_INSTALLER_IMAGE}:${DEFAULT_TALOS_VERSION}" \
     --output-types worker \
     --config-patch-worker @"${COMMON_PATCH}" \
     --config-patch-worker @"${FIREWALL_TEMPLATE}" \

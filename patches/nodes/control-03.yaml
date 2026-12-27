@@ -1,4 +1,8 @@
 machine:
+  # Proxmox host this VM runs on; keep in step with the topology table in CLAUDE.md.
+  nodeLabels:
+    topology.kubernetes.io/region: Homelab
+    topology.kubernetes.io/zone: pve3
   certSANs:
     - 192.168.10.23
   network:

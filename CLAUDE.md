@@ -20,11 +20,12 @@ This repository manages a **Talos Linux Kubernetes cluster** running on Proxmox 
 | Worker        | worker-05   | 192.168.10.35 | pve1 | Active |
 | Worker        | worker-06   | 192.168.10.36 | pve1 | Active |
 
-All VMs are 2 vCPU / 4 GiB. **Known issue:** every worker carries
-`topology.kubernetes.io/zone=192.168.10.11` (pve1's IP, from the nocloud
-metadata) whatever host it runs on, and the control planes carry no zone
-label. Until each node patch sets its real host (`machine.nodeLabels`),
-topology spread constraints can't spread replicas across physical hosts.
+All VMs are 2 vCPU / 4 GiB. Each node patch sets `machine.nodeLabels`
+`topology.kubernetes.io/zone=<pve host>` (pve1, pve2, pve3) and
+`topology.kubernetes.io/region=Homelab`, so topology spread constraints can
+spread replicas across physical hosts. If a VM moves to another host, update its
+zone label in the same change. (Before 2026-12-27 these labels were set by hand
+with `kubectl label`, and every worker wrongly carried pve1's IP as its zone.)
 
 **Why worker-03 is parked and control-03 is cordoned:** pve3 is an Atom E3930
 with 8 GB RAM. With control-03 running it is already at about 6.9 of 7.6 GiB

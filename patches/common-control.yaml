@@ -40,6 +40,13 @@ cluster:
   apiServer:
     certSANs:
       - talos.bruner.lab
+  network:
+    cni:
+      name: flannel
+      flannel:
+        # Without this, NetworkPolicies are accepted but never enforced.
+        # Takes effect after "talosctl upgrade-k8s" syncs the manifests.
+        kubeNetworkPoliciesEnabled: true
 ---
 # Pods reach apid (TCP 50000) on their own node's IP, from the pod CIDR. The
 # LAN rules in firewall.yaml don't cover 10.244.0.0/16. Control planes only:

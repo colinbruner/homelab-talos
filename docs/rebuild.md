@@ -117,7 +117,9 @@ cd homelab-automation/terraform/platforms/proxmox   # README.md has the credenti
 terraform apply
 ```
 
-Each VM boots into maintenance mode at its final address.
+Each VM boots into maintenance mode at its final address. If one never answers on
+port 50000, look at its console: on 2026-12-29 control-02 froze in early kernel
+boot, and `qm reset` fixed it.
 
 Set the start order, which Terraform leaves to Ansible (control planes first):
 
@@ -161,6 +163,10 @@ kubectl cordon control-03     # Atom host: etcd member only
 (cd resources && ./install.sh)
 ```
 
+`talosctl health` fails with "CSR is not approved" until `install.sh` has run.
+That is expected; carry on when all five nodes are Ready. Don't run
+`talosctl etcd members` before the bootstrap: it hangs.
+
 ## 5. Bring back the workloads
 
 `bootstrap.sh` creates the two 1Password secrets, installs Argo CD and hands
@@ -170,6 +176,9 @@ over to it:
 ../homelab-k8s/bootstrap/bootstrap.sh
 kubectl get applications -n argocd -w
 ```
+
+This needs [homelab-k8s #50](https://github.com/colinbruner/homelab-k8s/pull/50).
+Without it the CRDs for 1Password and Envoy Gateway are missing and nothing syncs.
 
 ## 6. Check the data
 

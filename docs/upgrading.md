@@ -65,9 +65,8 @@ qm agent <vmid> ping
 ```
 
 The cold restart also applies pending disk options such as `discard=on,ssd=1`.
-All active VMs got this during the 2026-12-26 upgrade to v1.15.0. worker-03
-(VM 203, parked) is still on v1.13.5 without the extension; give it the same
-treatment, and upgrade it, before it rejoins.
+VMs created by Terraform (homelab-automation `terraform/platforms/proxmox`) have
+the agent enabled from the start and don't need this.
 
 ### Getting Ready
 

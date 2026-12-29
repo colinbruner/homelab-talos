@@ -21,9 +21,13 @@ KUBECONFIG_FILE="${OUTPUT_DIR}/kubeconfig"
 # These are cluster defaults when not provided.
 DEFAULT_CLUSTER_NAME="homelab"
 DEFAULT_CLUSTER_ENDPOINT="talos.bruner.lab"
+# Endpoints written to talosconfig: the control planes themselves, not the API VIP
+# behind talos.bruner.lab. The VIP needs a healthy etcd, and talosctl has to work
+# when etcd doesn't.
+TALOS_ENDPOINTS=(192.168.10.21 192.168.10.22 192.168.10.23)
 # Single control-plane node used to orchestrate cluster-wide operations such as
-# `talosctl upgrade-k8s`. Must be ONE node: passing a DNS name that resolves to all
-# three control IPs makes upgrade-k8s hang. control-01 is the cluster's first control node.
+# `talosctl upgrade-k8s`. Must be ONE node, and not the VIP.
+# control-01 is the cluster's first control node.
 DEFAULT_CONTROL_NODE="192.168.10.21"
 DEFAULT_KUBERNETES_VERSION="1.36.2"
 # Talos OS version — single source of truth for upgrade-talos.sh defaults and CI.

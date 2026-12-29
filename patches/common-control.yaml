@@ -19,6 +19,11 @@ machine:
         routes:
           - network: 0.0.0.0/0
             gateway: 192.168.10.1
+        # Shared Kubernetes API address, held by one control plane at a time.
+        # talos.bruner.lab points here. Don't use it for talosctl: it needs a
+        # healthy etcd, which is when you need talosctl most.
+        vip:
+          ip: 192.168.10.20
   time:
     servers:
       - time.cloudflare.com
@@ -40,6 +45,7 @@ cluster:
   apiServer:
     certSANs:
       - talos.bruner.lab
+      - 192.168.10.20
   network:
     cni:
       name: flannel

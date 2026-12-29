@@ -1,17 +1,9 @@
 ## Remaining work
 
-### 1. control-01 IP migration
-control-01 currently holds both 192.168.10.20 (legacy) and 192.168.10.21.
-patches/nodes/control-01.yaml is already updated to .21 as primary.
-Once Talos/k8s are upgraded and configs can be applied cleanly, apply the
-updated machine config to drop the .20 address.
+### 1. Rebuild onto five VMs
+patches/ describes the five-node layout with the API VIP. The live cluster is
+still the old nine-VM one until docs/rebuild.md has been run.
 
-### 2. Parked node: worker-03
-worker-03 (VM 203 on pve3) is stopped on purpose because pve3 is short on
-memory (see the CLAUDE.md topology notes). Its Kubernetes Node object still
-exists as NotReady, so DaemonSet pods for it (flannel, kube-proxy, csi-nfs
-node) sit Pending and Argo CD shows csi-nfs as Progressing. Options:
-- delete the Node object (`kubectl delete node worker-03`); it re-registers
-  if the VM is ever started again, or
-- retire worker-03 entirely: remove `patches/nodes/worker-03.yaml` and
-  VM 203.
+### 2. Talos config documents
+Migrate patches/ to the multi-document config, then drop TALOS_CONFIG_CONTRACT
+(scripts/lib/consts.sh).

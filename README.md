@@ -1,6 +1,6 @@
 # Talos
 
-I've documented the initial bootstrapping of three control plane nodes and six worker nodes, all running as VMs on Proxmox.
+I've documented the initial bootstrapping of three control plane nodes and two worker nodes, all running as VMs on Proxmox.
 
 This documentation is captured below in the following components:
 
@@ -8,6 +8,7 @@ This documentation is captured below in the following components:
 - [Config](./docs/config.md)
 - [Patching](./docs/patching.md)
 - [Upgrading](./docs/upgrading.md)
+- [Rebuilding](./docs/rebuild.md)
 
 ## Regenerating Kubeconfig & Talosconfig
 

@@ -123,8 +123,7 @@ jobs:
 
       - name: generate configs for all nodes
         run: |
-          for node in control-01 control-02 control-03 \
-                      worker-01 worker-02 worker-03 worker-04 worker-05 worker-06; do
+          for node in control-01 control-02 control-03 worker-01 worker-02; do
             echo "::group::generate $node"
             ./scripts/generate-config.sh -n "$node"
             echo "::endgroup::"
@@ -134,8 +133,8 @@ jobs:
         run: |
           shopt -s nullglob
           configs=(config/control-*.yaml config/workers/worker-*.yaml)
-          if [ "${#configs[@]}" -ne 9 ]; then
-            echo "::error::expected 9 configs, found ${#configs[@]}: ${configs[*]}"
+          if [ "${#configs[@]}" -ne 5 ]; then
+            echo "::error::expected 5 configs, found ${#configs[@]}: ${configs[*]}"
             exit 1
           fi
           for f in "${configs[@]}"; do

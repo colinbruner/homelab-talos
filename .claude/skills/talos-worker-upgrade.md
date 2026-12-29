@@ -32,8 +32,8 @@ kubectl get nodes -l '!node-role.kubernetes.io/control-plane' \
 Display the discovered lists to the user:
 
 ```text
-Discovered control plane nodes: 192.168.10.20, 192.168.10.22, 192.168.10.23
-Discovered worker nodes:        192.168.10.31, 192.168.10.32, ...
+Discovered control plane nodes: 192.168.10.21, 192.168.10.22, 192.168.10.23
+Discovered worker nodes:        192.168.10.31, 192.168.10.32
 ```
 
 Confirm with the user before proceeding.
@@ -98,12 +98,11 @@ After all nodes complete (or on first failure), print a summary table:
 ```text
 Node            | Type    | IP              | Result
 ----------------|---------|-----------------|--------
-control-01      | control | 192.168.10.20   | OK
+control-01      | control | 192.168.10.21   | OK
 control-02      | control | 192.168.10.22   | OK
 control-03      | control | 192.168.10.23   | OK
-worker-01       | worker  | 192.168.10.31   | OK
-worker-02       | worker  | 192.168.10.32   | FAILED
-worker-03       | worker  | 192.168.10.33   | SKIPPED
+worker-01       | worker  | 192.168.10.31   | FAILED
+worker-02       | worker  | 192.168.10.32   | SKIPPED
 ```
 
 ---
@@ -113,5 +112,5 @@ worker-03       | worker  | 192.168.10.33   | SKIPPED
 - **Upgrade order: control plane first, then workers** (per `docs/upgrading.md`)
 - The installer is the Image Factory nocloud image with qemu-guest-agent (`TALOS_INSTALLER_IMAGE` in consts.sh); a VM without `agent: enabled=1` plus one cold restart stays in the `booting` stage and `--wait` hangs
 - The `-y` flag was added to `upgrade-talos.sh` to support non-interactive mode
-- Worker IPs: `192.168.10.31`–`192.168.10.39` | Control plane IPs: `192.168.10.20`, `.22`, `.23`
+- Worker IPs: `192.168.10.31`–`192.168.10.39` | Control plane IPs: `192.168.10.21`, `.22`, `.23` (`.20` is the API VIP, not a node)
 - The script lives at `./scripts/upgrade-talos.sh` relative to the repo root

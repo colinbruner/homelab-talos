@@ -57,8 +57,8 @@ function generate_controller() {
       "$CLUSTER_NAME" \
       "https://$ENDPOINT:6443"
 
-    echo "adding endpoint '${ENDPOINT} configuration to: ${TALOSCONFIG_FILE}"
-    talosctl --talosconfig="$TALOSCONFIG_FILE" config endpoint "$ENDPOINT"
+    echo "adding endpoints '${TALOS_ENDPOINTS[*]}' to: ${TALOSCONFIG_FILE}"
+    talosctl --talosconfig="$TALOSCONFIG_FILE" config endpoint "${TALOS_ENDPOINTS[@]}"
   fi
 }
 

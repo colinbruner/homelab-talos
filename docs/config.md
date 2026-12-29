@@ -14,7 +14,7 @@ patches/
   nodes/
     control-01.yaml     # per-node: address, certSANs IP, hostname
     ...
-    worker-06.yaml      # per-node: address, hostname
+    worker-02.yaml      # per-node: address, hostname
 ```
 
 ## How generation works
@@ -45,11 +45,11 @@ machine:
       - deviceSelector:
           busPath: "0*"
         addresses:
-          - 192.168.10.33/24
+          - 192.168.10.32/24
 ---
 apiVersion: v1alpha1
 kind: HostnameConfig
-hostname: worker-03
+hostname: worker-02
 auto: "off"
 ```
 

@@ -8,35 +8,31 @@ This repository manages a **Talos Linux Kubernetes cluster** running on Proxmox 
 
 ## Cluster Topology
 
-| Role          | Hostname    | IP            | Proxmox host (VM id) | Status |
-|---------------|-------------|---------------|----------------------|--------|
-| Control Plane | control-01  | 192.168.10.21 | pve1 | Active (still also holds legacy .20, see TODO) |
-| Control Plane | control-02  | 192.168.10.22 | pve2 | Active |
-| Control Plane | control-03  | 192.168.10.23 | pve3 | Cordoned on purpose: etcd member only, no workloads |
-| Worker        | worker-01   | 192.168.10.31 | pve1 | Active |
-| Worker        | worker-02   | 192.168.10.32 | pve2 | Active |
-| Worker        | worker-03   | 192.168.10.33 | pve3 (VM 203) | **Parked**: VM stopped, node NotReady + cordoned |
-| Worker        | worker-04   | 192.168.10.34 | pve2 | Active |
-| Worker        | worker-05   | 192.168.10.35 | pve1 | Active |
-| Worker        | worker-06   | 192.168.10.36 | pve1 | Active |
+| Role          | Hostname    | IP            | Proxmox host (VM id) | Size |
+|---------------|-------------|---------------|----------------------|------|
+| Control Plane | control-01  | 192.168.10.21 | pve1 (121) | 2 vCPU / 4 GiB / 20 GB |
+| Control Plane | control-02  | 192.168.10.22 | pve2 (122) | 2 vCPU / 4 GiB / 20 GB |
+| Control Plane | control-03  | 192.168.10.23 | pve3 (123) | 2 vCPU / 4 GiB / 20 GB, cordoned on purpose |
+| Worker        | worker-01   | 192.168.10.31 | pve1 (131) | 4 vCPU / 8 GiB / 80 GB |
+| Worker        | worker-02   | 192.168.10.32 | pve2 (132) | 4 vCPU / 8 GiB / 40 GB |
 
-All VMs are 2 vCPU / 4 GiB. Each node patch sets `machine.nodeLabels`
+**Until the rebuild in `docs/rebuild.md` has been run, the live cluster is still
+the old one** (three control planes and worker-01 to worker-06, 4 GiB each, no
+VIP). Don't apply these configs to those nodes.
+
+The VMs are defined in Terraform: homelab-automation
+`terraform/platforms/proxmox`. Each node patch sets `machine.nodeLabels`
 `topology.kubernetes.io/zone=<pve host>` (pve1, pve2, pve3) and
 `topology.kubernetes.io/region=Homelab`, so topology spread constraints can
 spread replicas across physical hosts. If a VM moves to another host, update its
-zone label in the same change. (Before 2026-12-27 these labels were set by hand
-with `kubectl label`, and every worker wrongly carried pve1's IP as its zone.)
+zone label in the same change.
 
-**Why worker-03 is parked and control-03 is cordoned:** pve3 is an Atom E3930
-with 8 GB RAM. With control-03 running it is already at about 6.9 of 7.6 GiB
-used and swapping. Starting worker-03 (another 4 GiB) would overcommit the
-host. Keep worker-03's patch file so it can be rebuilt, but expect it to stay
-down until pve3 has more memory or worker-03 moves to another host. Most
-tooling should skip it (see `.claude/skills/talos-worker-upgrade.md`).
+**Why control-03 is cordoned and pve3 has no worker:** pve3 is an Atom E3930
+with 8 GB RAM. It can hold one etcd member and nothing else.
 
 **Network:** 192.168.10.0/24, Gateway: 192.168.10.1, DNS: 192.168.10.1 / 9.9.9.9
 **Pod CIDR:** 10.244.0.0/16 | **Service CIDR:** 10.96.0.0/12
-**Cluster endpoint:** `talos.bruner.lab` (DNS A record pointing to all 3 control plane IPs)
+**Cluster endpoint:** `talos.bruner.lab` (DNS A record pointing to the API VIP, 192.168.10.20). Use the VIP for `kubectl` only; `talosctl` talks to the control planes directly
 
 ---
 
@@ -82,6 +78,8 @@ The script prints the `talosctl upgrade` command and prompts `Continue? [y/N]` b
 ---
 
 ## Bootstrap Workflow (in order)
+
+To replace the whole cluster and keep its data, follow `docs/rebuild.md`.
 
 ```bash
 ./scripts/generate-config.sh   # 1. Generate patches and machine configs

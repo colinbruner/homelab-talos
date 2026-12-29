@@ -2,7 +2,7 @@
 
 ## Overview
 
-The bootstrapping process is handled with 4 scripts defined in the [scripts/](./scripts) directory. This process will handle bootstrapping three control plane nodes and six worker nodes.
+The bootstrapping process is handled with 4 scripts defined in the [scripts/](./scripts) directory. This process will handle bootstrapping three control plane nodes and two worker nodes.
 
 - [generate-config.sh][gc]
 - [apply-config.sh][ac]
@@ -174,7 +174,7 @@ waiting for all k8s nodes to report schedulable: OK
 
 ## Example Worker Setup
 
-After creating per-node patch files for worker-01, worker-02, and worker-03 in the patches/nodes/ directory...
+After creating per-node patch files for worker-01 and worker-02 in the patches/nodes/ directory...
 
 ```bash
 # Generating Configurations
@@ -182,13 +182,10 @@ $ ./scripts/generate-config.sh -n worker-01
 creating: /home/colinbruner/code/colinbruner/homelab/talos/scripts/../config/workers/worker-01.yaml
 $ ./scripts/generate-config.sh -n worker-02
 creating: /home/colinbruner/code/colinbruner/homelab/talos/scripts/../config/workers/worker-02.yaml
-$ ./scripts/generate-config.sh -n worker-03
-creating: /home/colinbruner/code/colinbruner/homelab/talos/scripts/../config/workers/worker-03.yaml
 
 # Applying Configurations
 $ ./scripts/apply-config.sh -b -e 192.168.10.201 -n worker-01
 $ ./scripts/apply-config.sh -b -e 192.168.10.202 -n worker-02
-$ ./scripts/apply-config.sh -b -e 192.168.10.203 -n worker-03
 ```
 
 [gc]: ../scripts/generate-config.sh

@@ -12,19 +12,19 @@ TALOS_CONFIG_FILE="${TALOS_DIR}/config"
 usage() {
   echo "Usage: $0 [-e <endpoint>]" 1>&2
   echo "" 1>&2
-  echo "  -e  Cluster endpoint: IP or hostname (default: ${DEFAULT_CLUSTER_ENDPOINT})" 1>&2
+  echo "  -e  Talos API endpoint: IP or hostname (default: ${TALOS_ENDPOINTS[*]})" 1>&2
   echo "" 1>&2
   echo "Regenerates config/talosconfig from config/secrets.yaml and installs it" 1>&2
   echo "to ~/.talos/config." 1>&2
   exit 1
 }
 
-ENDPOINT="${DEFAULT_CLUSTER_ENDPOINT}"
+ENDPOINTS=("${TALOS_ENDPOINTS[@]}")
 
 while getopts ":e:" o; do
   case "${o}" in
   e)
-    ENDPOINT=${OPTARG}
+    ENDPOINTS=("${OPTARG}")
     ;;
   *)
     usage
@@ -46,7 +46,7 @@ if [[ ! -f "${SECRETS_FILE}" ]]; then
 fi
 
 echo "Regenerating talosconfig..."
-echo "  Endpoint: ${ENDPOINT}"
+echo "  Endpoints: ${ENDPOINTS[*]}"
 echo "  Secrets:  ${SECRETS_FILE}"
 echo "  Output:   ${TALOSCONFIG_FILE}"
 
@@ -58,10 +58,10 @@ talosctl gen config \
   --output "${TALOSCONFIG_FILE}" \
   --force \
   "${DEFAULT_CLUSTER_NAME}" \
-  "https://${ENDPOINT}:6443"
+  "https://${DEFAULT_CLUSTER_ENDPOINT}:6443"
 
-echo "Setting endpoint to ${ENDPOINT}..."
-talosctl --talosconfig="${TALOSCONFIG_FILE}" config endpoint "${ENDPOINT}"
+echo "Setting endpoints to ${ENDPOINTS[*]}..."
+talosctl --talosconfig="${TALOSCONFIG_FILE}" config endpoint "${ENDPOINTS[@]}"
 
 echo "Installing to ${TALOS_CONFIG_FILE}..."
 mkdir -p "${TALOS_DIR}"

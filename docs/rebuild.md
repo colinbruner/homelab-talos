@@ -21,6 +21,9 @@ Expect a few hours of downtime. Repos are side by side in one folder:
 Tested on 2026-12-28: a throwaway Postgres on `nfs-csi` lost its pod, claim and
 PV, all three were created again, and the data was there.
 
+The Terraform module was tested the same day with a throwaway VM on pve3: it
+booted into maintenance mode at its assigned IP.
+
 The cluster keeps its Talos secrets (1Password `talos secrets`). An old etcd
 snapshot can only be used with the encryption key in that file.
 
@@ -106,6 +109,14 @@ terraform apply
 ```
 
 Each VM boots into maintenance mode at its final address.
+
+Set the start order, which Terraform leaves to Ansible (control planes first):
+
+```bash
+for h in 11 12 13; do ssh root@192.168.10.$h '
+  for id in 121 122 123; do qm status $id >/dev/null 2>&1 && qm set $id --startup order=1,up=60; done
+  for id in 131 132; do qm status $id >/dev/null 2>&1 && qm set $id --startup order=2; done'; done
+```
 
 Point `talos.bruner.lab` at `192.168.10.20` only (UniFi, local DNS records).
 Nothing answers there until step 4 is done.

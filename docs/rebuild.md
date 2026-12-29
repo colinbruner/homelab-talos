@@ -71,6 +71,15 @@ kubectl -n backup exec deploy/backup-primary -c server -- kopia snapshot create 
 kubectl -n backup exec deploy/backup-primary -c server -- kopia snapshot list --all
 ```
 
+Point `talos.bruner.lab` at `192.168.10.20` only (UniFi, local DNS records). Do
+it now if you use the UniFi MCP server: it runs in this cluster and goes down
+with it. Nothing answers on that address until step 4 is done, so the last
+`kubectl` commands need a control plane's own address:
+
+```bash
+kubectl config set-cluster homelab --server=https://192.168.10.21:6443
+```
+
 Stop Postgres and Kopia cleanly, then shut the VMs down, workers first:
 
 ```bash
@@ -117,9 +126,6 @@ for h in 11 12 13; do ssh root@192.168.10.$h '
   for id in 121 122 123; do qm status $id >/dev/null 2>&1 && qm set $id --startup order=1,up=60; done
   for id in 131 132; do qm status $id >/dev/null 2>&1 && qm set $id --startup order=2; done'; done
 ```
-
-Point `talos.bruner.lab` at `192.168.10.20` only (UniFi, local DNS records).
-Nothing answers there until step 4 is done.
 
 ## 4. Bring up Talos and Kubernetes
 
@@ -194,7 +200,8 @@ Possible at any point after step 2, for as long as the protected backups exist.
 1. `terraform destroy` the new VMs. Old and new must never run together: they
    share IP addresses and Postgres's data folder.
 2. On each host, `qmrestore <backup file> <old vmid> --storage local-lvm`.
-3. Put the three `talos.bruner.lab` records back (.21, .22, .23).
+3. Put the three `talos.bruner.lab` records back (.21, .22, .23) in the
+   UniFi app; the MCP server is down.
 4. Start the control planes, then the workers.
 5. Scale Argo CD's two controllers back to 1. Argo CD restores the other replica counts.
 
